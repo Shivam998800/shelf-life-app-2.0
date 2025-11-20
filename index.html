@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelf Life Calculator</title>
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<h2>Shelf Life Calculator</h2>
+
+<label>Manufacturing Date (DD/MM/YYYY):</label>
+<input type="text" id="mfg" placeholder="DD/MM/YYYY"><br><br>
+
+<label>Expiry Date (DD/MM/YYYY):</label>
+<input type="text" id="exp" placeholder="DD/MM/YYYY"><br><br>
+
+<label>Today (DD/MM/YYYY):</label>
+<input type="text" id="today"><br><br>
+
+<button id="calcBtn">Calculate</button>
+
+<div id="result"></div>
+
+<script>
+// Auto-fill today's date in DD/MM/YYYY format
+function formatToday(){
+    const d=new Date();
+    const dd=("0"+d.getDate()).slice(-2);
+    const mm=("0"+(d.getMonth()+1)).slice(-2);
+    const yyyy=d.getFullYear();
+    return dd+"/"+mm+"/"+yyyy;
+}
+document.getElementById("today").value = formatToday();
+
+function parseDMY(str){
+    const parts=str.split("/");
+    return new Date(parts[2], parts[1]-1, parts[0]);
+}
+
+document.getElementById("calcBtn").addEventListener("click", function () {
+    var mfgVal=document.getElementById("mfg").value;
+    var expVal=document.getElementById("exp").value;
+    var todayVal=document.getElementById("today").value;
+
+    if(!mfgVal || !expVal || !todayVal){
+        document.getElementById("result").innerHTML="Please enter all dates.";
+        return;
+    }
+
+    var mfg=parseDMY(mfgVal);
+    var exp=parseDMY(expVal);
+    var today=parseDMY(todayVal);
+
+    var total=Math.round((exp-mfg)/86400000);
+    var used=Math.round((today-mfg)/86400000);
+    var remaining=total-used;
+
+    var usedPercent=((used/total)*100).toFixed(2);
+    var remainingPercent=((remaining/total)*100).toFixed(2);
+
+    if(remaining<0){remainingPercent="0.00"; usedPercent="100.00";}
+
+    document.getElementById("result").innerHTML =
+        "Total: "+total+" days<br>"+
+        "Used: "+used+" days ("+usedPercent+"%)<br>"+
+        "Remaining: "+remaining+" days ("+remainingPercent+"%)";
+});
+</script>
+
+<script>
+if("serviceWorker" in navigator){
+    navigator.serviceWorker.register("service-worker.js");
+}
+</script>
+
+</body>
+</html>
